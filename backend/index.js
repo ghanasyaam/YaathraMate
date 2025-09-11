@@ -11,7 +11,6 @@ admin.initializeApp({
     "https://yatramate-d30c8-default-rtdb.asia-southeast1.firebasedatabase.app",
 });
 
-
 const app = express();
 app.use(bodyParser.json());
 

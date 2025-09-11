@@ -90,6 +90,8 @@ const App: React.FC = () => {
   const { width } = useWindowDimensions();
   const isWide = width > 768;
 
+  const [user,setUser] = useState('');
+
   // ===== Auto Location Fetcher =====
   const fetchLocation = async () => {
     const hasPermission = await requestLocationPermission();
@@ -97,6 +99,12 @@ const App: React.FC = () => {
       console.warn("Location permission denied");
       return;
     }
+
+    // useEffect() =>{
+    //   fetch("http://localhost:5000/traveler/ABC123456")
+    //   .then(res => res.json())
+    //   .then(data => console.log(data));
+    // })
 
     Geolocation.getCurrentPosition(
       async (position) => {
