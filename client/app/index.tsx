@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import {
   View,
+  Image,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   TextInput,
   useWindowDimensions,
+  PermissionsAndroid,
+  Platform,
 } from "react-native";
 import Geolocation from "react-native-geolocation-service";
 
@@ -39,6 +42,30 @@ const timeAgo = (timestamp: string): string => {
   return `${days}d ago`;
 };
 
+// ===== Permission Helper =====
+async function requestLocationPermission() {
+  if (Platform.OS === "android") {
+    try {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        {
+          title: "Location Permission",
+          message: "We need access to your location to show nearby services.",
+          buttonNeutral: "Ask Me Later",
+          buttonNegative: "Cancel",
+          buttonPositive: "OK",
+        }
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    } catch (err) {
+      console.warn(err);
+      return false;
+    }
+  } else {
+    return true; // iOS will ask automatically using Info.plist keys
+  }
+}
+
 // ===== Main App =====
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"reports" | "submit" | "ai">(
@@ -64,7 +91,13 @@ const App: React.FC = () => {
   const isWide = width > 768;
 
   // ===== Auto Location Fetcher =====
-  const fetchLocation = () => {
+  const fetchLocation = async () => {
+    const hasPermission = await requestLocationPermission();
+    if (!hasPermission) {
+      console.warn("Location permission denied");
+      return;
+    }
+
     Geolocation.getCurrentPosition(
       async (position) => {
         try {
@@ -84,7 +117,7 @@ const App: React.FC = () => {
         }
       },
       (error) => {
-        console.error(error);
+        console.error("Geolocation error:", error);
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }
     );
@@ -93,7 +126,7 @@ const App: React.FC = () => {
   // Run auto-location every 10 minutes
   useEffect(() => {
     fetchLocation(); // initial
-    const interval = setInterval(fetchLocation, 60000); // 10 min
+    const interval = setInterval(fetchLocation, 600000); // 10 min
     return () => clearInterval(interval);
   }, []);
 
@@ -115,14 +148,13 @@ const App: React.FC = () => {
   const locationSuggestions = suggestions.filter(
     (s) =>
       !userCity ||
-      s.description.toLowerCase().includes(userCity.toLowerCase()) ||
-      s.category.toLowerCase().includes(userCity.toLowerCase())
+      s.description.toLowerCase()
   );
 
   const locationFairPrices = dummyData.fairPriceChecker
     .filter((item) => {
       const matchCity = item.location
-        ? item.location.toLowerCase().includes( userCity.toLowerCase())
+        ? item.location.toLowerCase().includes(userCity.toLowerCase())
         : true;
       const matchQuery = searchQuery
         ? item.item.toLowerCase().includes(searchQuery.toLowerCase())
@@ -224,6 +256,14 @@ const App: React.FC = () => {
       </View>
 
       <View style={[styles.grid, isWide && styles.gridWide]}>
+         {/* QR Code Section */}
+      <View style={[styles.card]}>
+        <Text style={styles.title}>Traveler ID</Text>
+        <Image source={{ uri: dummyData.user.qrCode }} style={styles.qr} />
+        <Text style={styles.center}>Nationality: {dummyData.user.nationality}</Text>
+        <Text style={styles.center}>ID: {dummyData.user.idNumber}</Text>
+      </View>
+
         {/* User Location */}
         <View style={[styles.card, isWide && styles.cardWide]}>
           <View style={styles.cardHeader}>
@@ -238,10 +278,7 @@ const App: React.FC = () => {
               value={userCity}
               onChangeText={setUserCity}
             />
-            <TouchableOpacity
-              style={styles.autoButton}
-              onPress={fetchLocation}
-            >
+            <TouchableOpacity style={styles.autoButton} onPress={fetchLocation}>
               <Text style={styles.autoButtonText}>🎯</Text>
             </TouchableOpacity>
           </View>
@@ -250,7 +287,7 @@ const App: React.FC = () => {
         {/* Safety Alerts */}
         <View style={[styles.card, isWide && styles.cardWide]}>
           <View style={styles.cardHeader}>
-            <Text style={styles.locationIcon}>🛡️</Text>
+            <Text style={styles.locationIcon}>🛡</Text>
             <Text style={styles.title}>Safety Alerts</Text>
           </View>
           {locationAlerts.length === 0 ? (
@@ -259,7 +296,7 @@ const App: React.FC = () => {
             locationAlerts.map((alert: SafetyAlert) => (
               <View key={alert.id} style={styles.alertItem}>
                 <View style={styles.alertHeader}>
-                  <Text style={styles.alertIcon}>⚠️</Text>
+                  <Text style={styles.alertIcon}>⚠</Text>
                   <Text style={styles.alertTitle}>{alert.title}</Text>
                   <View
                     style={[
@@ -285,7 +322,7 @@ const App: React.FC = () => {
         </View>
 
         {/* Fair Price Checker */}
-        <View style={[styles.card, isWide && styles.cardWide]}>
+        <View style={[styles.card]}>
           <View style={styles.cardHeader}>
             <Text style={styles.locationIcon}>💰</Text>
             <Text style={styles.title}>Fair Price Checker</Text>
@@ -488,89 +525,230 @@ const App: React.FC = () => {
 export default App;
 
 // ===== Styles =====
+// TEMPLATE 1: CYBERPUNK NEON
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#1a1a1a", padding: 10 },
-  header: { alignItems: "center", marginBottom: 30, marginTop: 20 },
-  appTitle: {
-    fontSize: 64,
-    fontWeight: "bold",
-    color: "#4A9EFF",
-    marginBottom: 5,
+  container: { 
+    flex: 1, 
+    backgroundColor: "black", // Navy Blue
+    padding: 16
   },
-  appSubtitle: { fontSize: 16, color: "#999" },
+
+  header: { 
+    alignItems: "center", 
+    marginBottom: 40, 
+    marginTop: 32,
+    paddingHorizontal: 20
+  },
+
+  appTitle: {
+    fontSize: 92,
+    fontWeight: "700", // Super Bold
+    color:"white",
+    fontFamily:"Times New Roman",
+    marginBottom: 8,
+    letterSpacing: 2,
+    textShadowColor: "cyan", // Cyan Glow
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 5
+  },
+
+  qr: { 
+    width: 140, 
+    height: 140, 
+    marginVertical: 16, 
+    alignSelf: "center",
+    borderWidth: 2,
+    borderColor: "#FFFFFF"
+  },
+
+  center: {
+    color: "#FFFFFF", 
+    textAlign: "center",
+    fontWeight: "400"
+  },
+
+  appSubtitle: { 
+    fontSize: 20, 
+    color: "#00FFFF",
+    fontWeight: "600"
+  },
+
   grid: { flexDirection: "column" },
+
   gridWide: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    justifyContent: "space-between"
   },
+
   card: {
-    backgroundColor: "#2a2a2a",
-    padding: 20,
-    marginVertical: 8,
-    marginHorizontal: 12,
-    borderRadius: 12,
+    backgroundColor: "#002B5B", // Slightly lighter navy
     borderWidth: 1,
-    borderColor: "#3a3a3a",
+    borderColor: "#00FFFF",
+    padding: 28,
+    marginVertical: 12,
+    marginHorizontal: 8,
+    borderRadius: 14,
     flexGrow: 1,
+    shadowColor: "#00FFFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 10
   },
-  cardWide: { width: "48%" },
-  cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 15 },
-  locationIcon: { fontSize: 16, marginRight: 8 },
-  title: { fontSize: 18, fontWeight: "bold", color: "#ffffff" },
+
+  cardWide: { width: "47%" },
+
+  cardHeader: { 
+    flexDirection: "row", 
+    alignItems: "center",
+    marginBottom: 20,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#00FFFF"
+  },
+
+  locationIcon: { 
+    fontSize: 20, 
+    marginRight: 12,
+    color: "#00FFFF"
+  },
+
+  title: { 
+    fontSize: 24, 
+    fontWeight: "800", 
+    color: "#FFFFFF",
+    textAlign: "center"
+  },
+
   input: {
     borderWidth: 1,
-    borderColor: "#555",
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    backgroundColor: "#333",
-    color: "#fff",
-    fontSize: 16,
+    borderColor: "#FFFFFF",
+    borderRadius: 10,
+    padding: 18,
+    marginBottom: 16,
+    backgroundColor: "#001F3F",
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "400"
   },
-  row: { flexDirection: "row", alignItems: "center" },
-  autoButton: {
-    marginLeft: 8,
-    padding: 12,
-    backgroundColor: "#4A9EFF",
-    borderRadius: 8,
-  },
-  autoButtonText: { color: "#fff", fontSize: 18 },
-  submitButton: {
-    backgroundColor: "#4A9EFF",
-    padding: 14,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  submitButtonText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
-  tabRow: { flexDirection: "row", marginBottom: 10 },
-  tab: { marginRight: 16, fontSize: 16, color: "#aaa" },
-  activeTab: { fontWeight: "bold", color: "#4A9EFF" },
-  noDataText: { color: "#777", fontStyle: "italic" },
-  itemBox: { marginBottom: 12 },
-  itemText: { fontSize: 16, color: "#fff" },
-  itemTitle: { fontSize: 18, fontWeight: "bold", color: "#fff" },
-  itemSubtext: { fontSize: 14, color: "#aaa" },
-  alertItem: {
-    marginBottom: 12,
-    padding: 12,
-    backgroundColor: "#333",
-    borderRadius: 8,
-  },
-  alertHeader: { flexDirection: "row", alignItems: "center" },
-  alertIcon: { marginRight: 6 },
-  alertTitle: { fontSize: 16, fontWeight: "bold", color: "#fff", flex: 1 },
-  alertLevel: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  alertLevelHigh: { backgroundColor: "red" },
-  alertLevelMod: { backgroundColor: "orange" },
-  alertLevelLow: { backgroundColor: "green" },
-  alertLevelText: { color: "#fff", fontSize: 12, textTransform: "capitalize" },
-  alertLocation: { color: "#bbb", marginTop: 4 },
-  alertDescription: { color: "#ddd", marginTop: 4 },
-  alertTime: { color: "#888", marginTop: 4, fontSize: 12 },
-});
 
+  row: { flexDirection: "row", alignItems: "center" },
+
+  autoButton: {
+    marginLeft: 12,
+    padding: 16,
+    backgroundColor: "#00FFFF",
+    borderRadius: 10,
+    shadowColor: "#00FFFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    elevation: 8
+  },
+
+  autoButtonText: { 
+    color: "#001F3F", 
+    fontSize: 18,
+    fontWeight: "700",
+    textAlign: "center"
+  },
+
+  submitButton: {
+    backgroundColor: "#00FFFF",
+    padding: 20,
+    borderRadius: 10,
+    alignItems: "center",
+    shadowColor: "#00FFFF",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4,
+    shadowRadius: 15,
+    elevation: 12
+  },
+
+  submitButtonText: { 
+    color: "#001F3F", 
+    fontSize: 18, 
+    fontWeight: "800"
+  },
+
+  tabRow: { flexDirection: "row", marginBottom: 16, paddingHorizontal: 8 },
+
+  tab: { 
+    marginRight: 24, 
+    fontSize: 17, 
+    color: "#BBBBBB",
+    fontWeight: "400",
+    paddingVertical: 12,
+    paddingHorizontal: 12
+  },
+
+  activeTab: { 
+    fontWeight: "700", 
+    color: "#FFFFFF",
+    borderBottomWidth: 3,
+    borderBottomColor: "#00FFFF"
+  },
+
+  noDataText: { 
+    color: "#AAAAAA", 
+    fontStyle: "italic",
+    fontSize: 16,
+    textAlign: "center",
+    marginVertical: 32,
+    fontWeight: "300"
+  },
+
+  itemBox: { marginBottom: 16, padding: 8 },
+
+  itemText: { fontSize: 17, color: "#FFFFFF", fontWeight: "300" },
+
+  itemTitle: { 
+    fontSize: 22, 
+    fontWeight: "600", 
+    color: "#FFFFFF",
+    marginBottom: 6
+  },
+
+  itemSubtext: { fontSize: 15, color: "#00FFFF", fontWeight: "400" },
+
+  alertItem: {
+    marginBottom: 16,
+    padding: 24,
+    backgroundColor: "#002B5B",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#00FFFF",
+    shadowColor: "#00FFFF",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6
+  },
+
+  alertHeader: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
+
+  alertIcon: { marginRight: 12, fontSize: 22, color: "#00FFFF" },
+
+  alertTitle: { fontSize: 20, fontWeight: "700", color: "#FFFFFF", flex: 1 },
+
+  alertLevel: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 6,
+    borderWidth: 1
+  },
+
+  alertLevelHigh: { backgroundColor: "#FF3333", borderColor: "#FFFFFF" },
+  alertLevelMod: { backgroundColor: "#00FFFF", borderColor: "#001F3F" },
+  alertLevelLow: { backgroundColor: "#FFFFFF", borderColor: "#001F3F" },
+
+  alertLevelText: { fontSize: 13, fontWeight: "700" },
+  alertLevelTextHigh: { color: "#FFFFFF" },
+  alertLevelTextMod: { color: "#001F3F" },
+  alertLevelTextLow: { color: "#001F3F" },
+
+  alertLocation: { color: "#DDDDDD", marginTop: 10, fontSize: 15 },
+  alertDescription: { color: "#FFFFFF", marginTop: 10, fontSize: 16, lineHeight: 22 },
+  alertTime: { color: "#00FFFF", marginTop: 14, fontSize: 13, fontWeight: "500" }
+});
