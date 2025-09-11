@@ -1,4 +1,4 @@
-// server.js - Express Server with Custom Blockchain
+// index.js - Express Server with Custom Blockchain
 const express = require('express');
 const cors = require('cors');
 const { TouristBlockchain } = require('./blockchain');
