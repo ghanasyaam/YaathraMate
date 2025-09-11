@@ -2,6 +2,13 @@
 const express = require('express');
 const cors = require('cors');
 const { TouristBlockchain } = require('./blockchain');
+const admin = require("firebase-admin");
+const serviceAccount = require("../backend/serviceAccountKey.json"); // Adjust path if needed
+
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+  databaseURL: "https://yatramate-d30c8-default-rtdb.asia-southeast1.firebasedatabase.app",
+});
 
 const app = express();
 app.use(express.json());
@@ -9,6 +16,7 @@ app.use(cors());
 
 const PORT = process.env.PORT || 3000;
 
+const travellerRoutes = require("./travellerRoutes");
 // Initialize custom blockchain
 const touristBlockchain = new TouristBlockchain();
 
@@ -20,6 +28,8 @@ app.use((req, res, next) => {
     console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
     next();
 });
+app.use("/api/travellers", travellerRoutes);
+
 
 // POST /tourist - Create new tourist ID on blockchain
 app.post('/tourist', async (req, res) => {

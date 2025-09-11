@@ -17,8 +17,105 @@
       "previousHash": "0",
       "nonce": 0,
       "hash": "5b1b85e1401eef7d5c158212cfa700e0455ed462ab389a037f6685b5d71b200a"
+    },
+    {
+      "timestamp": 1757623638966,
+      "transactions": [
+        {
+          "type": "CREATE_TOURIST",
+          "data": {
+            "id": "T123",
+            "name": "Alice",
+            "email": "alice@example.com",
+            "nationality": "India"
+          },
+          "timestamp": 1757623638966,
+          "id": "5bde0f0e2c3b82a3867bbaac76154243655aa22b2d0b6b0fb9fe759c47518ca5"
+        }
+      ],
+      "previousHash": "5b1b85e1401eef7d5c158212cfa700e0455ed462ab389a037f6685b5d71b200a",
+      "nonce": 896,
+      "hash": "0060192cf13a6282418398e6f51113ac78e515beae7b59c4ff8c1f382b85b0c3"
+    },
+    {
+      "timestamp": 1757623749887,
+      "transactions": [
+        {
+          "type": "CREATE_TOURIST",
+          "data": {
+            "id": "T124",
+            "name": "Bob",
+            "email": "bob@example.com",
+            "nationality": "India"
+          },
+          "timestamp": 1757623749887,
+          "id": "e6f405007fb2d5997c86c188f016d46952575f8a2957a07c1cc806cb6974bbf1"
+        }
+      ],
+      "previousHash": "0060192cf13a6282418398e6f51113ac78e515beae7b59c4ff8c1f382b85b0c3",
+      "nonce": 23,
+      "hash": "004881d16feef56e6764a2f82560a6de443f551d269597ba888b574c40f03896"
+    },
+    {
+      "timestamp": 1757623968486,
+      "transactions": [
+        {
+          "type": "CREATE_TOURIST",
+          "data": {
+            "id": "T123324",
+            "name": "Bob",
+            "email": "bob@example.com",
+            "nationality": "India"
+          },
+          "timestamp": 1757623968486,
+          "id": "97474c7ef44066a00d6e023b051f0173dd8abac109273dc353bbfafd8dcdb3b1"
+        }
+      ],
+      "previousHash": "004881d16feef56e6764a2f82560a6de443f551d269597ba888b574c40f03896",
+      "nonce": 124,
+      "hash": "004f49761bbc69211fafd68e6a5134b80e3d7b749774f019e5a08087323c43b2"
     }
   ],
-  "touristDatabase": [],
-  "lastSaved": 1757560790346
+  "touristDatabase": [
+    [
+      "T123",
+      {
+        "id": "T123",
+        "name": "Alice",
+        "email": "alice@example.com",
+        "nationality": "India",
+        "blockHash": "0060192cf13a6282418398e6f51113ac78e515beae7b59c4ff8c1f382b85b0c3",
+        "transactionId": "5bde0f0e2c3b82a3867bbaac76154243655aa22b2d0b6b0fb9fe759c47518ca5",
+        "createdAt": 1757623638966,
+        "verificationCount": 0
+      }
+    ],
+    [
+      "T124",
+      {
+        "id": "T124",
+        "name": "Bob",
+        "email": "bob@example.com",
+        "nationality": "India",
+        "blockHash": "004881d16feef56e6764a2f82560a6de443f551d269597ba888b574c40f03896",
+        "transactionId": "e6f405007fb2d5997c86c188f016d46952575f8a2957a07c1cc806cb6974bbf1",
+        "createdAt": 1757623749887,
+        "verificationCount": 0
+      }
+    ],
+    [
+      "T123324",
+      {
+        "id": "T123324",
+        "name": "Bob",
+        "email": "bob@example.com",
+        "nationality": "India",
+        "blockHash": "004f49761bbc69211fafd68e6a5134b80e3d7b749774f019e5a08087323c43b2",
+        "transactionId": "97474c7ef44066a00d6e023b051f0173dd8abac109273dc353bbfafd8dcdb3b1",
+        "createdAt": 1757623968486,
+        "verificationCount": 0
+      }
+    ]
+  ],
+  "lastSaved": 1757623968486
 }
