@@ -1,0 +1,24 @@
+{
+  "chain": [
+    {
+      "timestamp": 1757560353016,
+      "transactions": [
+        {
+          "type": "GENESIS",
+          "data": {
+            "message": "Tourist Blockchain Genesis Block",
+            "creator": "System",
+            "timestamp": 1757560353015
+          },
+          "timestamp": 1757560353015,
+          "id": "674f153e6c7a17594c61da982be1de8a12c22175125e40cccb91e9bdc7f324bb"
+        }
+      ],
+      "previousHash": "0",
+      "nonce": 0,
+      "hash": "5b1b85e1401eef7d5c158212cfa700e0455ed462ab389a037f6685b5d71b200a"
+    }
+  ],
+  "touristDatabase": [],
+  "lastSaved": 1757560790346
+}
